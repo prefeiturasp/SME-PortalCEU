@@ -85,6 +85,8 @@ $table_prefix = getenv('WORDPRESS_TABLE_PREFIX');
 define('WP_DEBUG', getenv('WORDPRESS_DEBUG'));
 define('WP_DEBUG_DISPLAY', getenv('WORDPRESS_DEBUG_DISPLAY'));
 
+$cron_disabled = (string) getenv('WORDPRESS_DISABLE_WP_CRON');
+
 if (
     !defined('DISABLE_WP_CRON') &&
     in_array(strtolower($cron_disabled), ['1', 'true', 'yes'], true)
