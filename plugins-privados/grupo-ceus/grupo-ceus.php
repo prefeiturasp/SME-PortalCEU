@@ -2,137 +2,18 @@
 /*
 Plugin Name: Grupos Ceus
 Description:  Plugin Criado para controlar os editores dos CEUs
-Author: Felipe Viana
-Version: 1.0.0
-Author URI: https://amcom.com.br/
+Author: SPASSU TECNOLOGIA E SERVIÇOS
+Version: 1.1.0
+Author URI: https://spassu.com.br/
 */
 
 
 // Excluir Categorias
 add_action('init', 'wporg_custom_post_type');
 
-// Controle de paginas permitidas
-function wpse_user_can_edit( $user_id, $page_id ) {
+// Controle de paginas permitidas, sem consultas globais de eventos por linha.
+require_once __DIR__ . '/group-permissions.php';
 
-    $eventos = array();
-
-    global $pagenow;
-
-    if($pagenow == 'post-new.php'){
-        return true;
-    }
-
-    // Id da pagina corrente da lista
-    $page = get_post( $page_id );
- 	
-    // pega as informacoes do usuario logado
-    $user = wp_get_current_user($user_id);
-
-    // usuarios que ficam foram da regra
-	$allowed_roles = array( 'administrator' );
-    
-    if ( array_intersect( $allowed_roles, $user->roles ) ) {
-        // se estiverem na lista todas as paginas sao permitidas para edicao
-        return true;
-    }
-
-    //return true;
-
- 
-    // pega o grupo que o usuario pertence
-    $variable = get_field('grupo', 'user_' . $user_id);    
-
-    // verifica se esta liberado para editar todas paginas
-	$todos = get_field('todas_as_paginas', $variable);
-
-	if($todos && $todos != ''){
-		return true;
-	} else {	
-        
-        $permitidas = array();
-
-        if($variable && $variable != ''){
-            foreach($variable as $permitido){
-                $permitidas[] = get_field('unidades', $permitido);
-                $destaques = get_field('destaques_grupo', $permitido);
-                if($destaques){
-                    $permitidas[] = $destaques;
-                }
-            }
-        }
-
-        $unidades = array_flatten($permitidas);
-        $unidades = array_unique($unidades);
-        
-        $args = array(
-			'post_type' => 'post',
-            'posts_per_page'    =>  -1,
-            'meta_query' => array(
-                'relation' => 'OR',
-            ),
-        );
-
-        
-        foreach ($unidades as $unidade){
-            
-            $args['meta_query'][] = array (
-                'key' => 'localizacao',
-                'value'     => $unidade,
-            );
-
-            $args['meta_query'][] = array (
-                'key'		=> 'ceus_participantes_$_localizacao_serie',
-                'compare'	=> '=',
-                'value'		=> $unidade,
-            );
-            
-        }
-
-        $validPosts = array();
-        $this_post = array();
-        $id_pot = array();
-        $i = 0;
-
-        $my_query = new WP_Query($args);
-
-        if($my_query->have_posts()) {
-            while($i < $my_query->post_count) : 
-                $post = $my_query->posts;
-
-                if(!in_array($post[$i]->ID, $id_pot)){
-                    $this_post['id'] = $post[$i]->ID;
-                    $this_post['post_content'] = $post[$i]->post_content;
-                    $this_post['post_title'] = $post[$i]->post_title;
-                    $this_post['guid'] = $post[$i]->guid;
-
-                    $id_pot[] = $post[$i]->ID;
-                    array_push($validPosts, $this_post);
-
-                }
-
-                $post = '';
-                $i++;
-
-            endwhile;
-        }
-        
-
-        $result = array_merge($unidades, $id_pot);
-
-        // se a pagina corrente esta na lista de paginas do grupo libera para edicao
-        if( in_array($page_id, $result)  ){
-			return true;
-		} else {
-			return false;
-		}
-
-        
-	} 
-	
-}
-
-
-//
 add_filter( 'map_meta_cap', function ( $caps, $cap, $user_id, $args ) {
 
     global $pagenow;
@@ -151,8 +32,14 @@ add_filter( 'map_meta_cap', function ( $caps, $cap, $user_id, $args ) {
        
     }
 
+    // A maioria das capabilities nao depende de grupos. Evita consultar
+    // o usuario/cache para cada verificacao que nao pertence a este filtro.
+    if ( ! in_array( $cap, $to_filter, true ) ) {
+        return $caps;
+    }
+
     $user_meta = get_userdata($user_id); // Pega as informacoes do usuario
-    $user_roles = $user_meta->roles; // Pega o tipo do usuario    
+    $user_roles = $user_meta ? $user_meta->roles : [];
 
     if ( $user_roles != '' ) {
         if ( in_array( 'editor', $user_roles, true ) || in_array( 'contributor', $user_roles, true ) ) {
@@ -201,7 +88,7 @@ add_filter( 'map_meta_cap', function ( $caps, $cap, $user_id, $args ) {
         return [ 'do_not_allow' ];
     }     
     
-    $variable = get_field('grupo', 'user_' . $user_id);   
+    $variable = get_user_meta($user_id, 'grupo', true);
     // se não for de nenhum grupo
     if($variable == '' && !current_user_can( 'manage_options' )) {
         return [ 'do_not_allow' ];
