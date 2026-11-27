@@ -51,7 +51,7 @@ class LoopUnidadesSlide extends LoopUnidades{
                         $newSlide = array();
                     }              
 
-                    $slides = $newSlide;
+                    $slides = is_array($newSlide) ? array_values($newSlide) : [];
                     $today = date('Y-m-d'); // Data de hoje
                     $first = date("Y-m-d", strtotime("first day of this month")); // Primeiro da do mes atual
                     $last = date("Y-m-d", strtotime("last day of this month")); // Ultimo da do mes atual
@@ -93,6 +93,7 @@ class LoopUnidadesSlide extends LoopUnidades{
                             
                         } else {
                             $ceus = get_field('ceus_participantes', $slide);
+                            $ceus = is_array($ceus) ? array_values($ceus) : [];
                             $verify = 0;
                             foreach($ceus as $ceu){
                                 $tipoData = $ceu['data_serie']['tipo_de_data'];
@@ -159,31 +160,23 @@ class LoopUnidadesSlide extends LoopUnidades{
                         <?php foreach($slides as $slide): ?>
                             <div class="carousel-item <?php if($l == 0){echo 'active';} ?>">
                                 <div class="row">
-                                    <div class="col-sm-7">
-                                        <?php 
-                                            //$featured_img_url = get_the_post_thumbnail_url($slide, 'recorte-eventos');
-                                            $imgSelect = get_field('capa_do_evento', $slide);
-                                            $featured_img_url = wp_get_attachment_image_src($imgSelect, 'recorte-eventos');
+                                    <div class="col-sm-6">
+                                        <div class="conteudo-destaque">
                                             
-                                            if($featured_img_url){
-                                                $imgSlide = $featured_img_url[0];
-                                            } else {
-                                                $imgSlide = 'http://via.placeholder.com/640x350';
-                                            }
-                                        ?>
-                                        <img class="d-block w-100" src="<?php echo  $imgSlide; ?>" alt="Slide ">
-                                    </div>
-                                    <div class="col-sm-5">
-                                        <div class="carousel-categ">
-                                            <?php
-                                                $tipoEvento = get_field('tipo_de_evento_tipo', $slide);
-                                                $atividades = get_the_terms( $slide, 'atividades_categories' );
-                                                $listaAtividades = array();
-                                                foreach($atividades as $atividade){
-                                                    if($atividade->parent != 0){
-                                                        $listaAtividades[] = $atividade->term_id;
-                                                    }
-                                                }
+                                            <div class="conteudo-info">
+                                                <div class="carousel-categ">
+                                                    <?php
+                                                        $tipoEvento = get_field('tipo_de_evento_tipo', $slide);
+                                                        $atividades = get_the_terms( $slide, 'atividades_categories' );
+                                                        $atividades = is_array($atividades) ? array_values($atividades) : [];
+                                                        $listaAtividades = array();
+                                                        if($atividades){
+                                                            foreach($atividades as $atividade){
+                                                                if($atividade->parent != 0){
+                                                                    $listaAtividades[] = $atividade->term_id;
+                                                                }
+                                                            }
+                                                        }                                                    
 
                                                 $total = count($listaAtividades); 
                                                 $k = 0;
@@ -265,49 +258,55 @@ class LoopUnidadesSlide extends LoopUnidades{
                                                                 $data = $dataInicial[2] . " a " .  $dataFinal[2] . " " . $mes . " " . $dataFinal[0];
                                                             }
 
-                                                            $dataFinal = $data;
-                                                        } else { // Se nao tiver a final mostra apenas a inicial
-                                                            if($dataInicial){
-																$dataEvento = explode("-", $dataInicial);
-																$mes = date('M', mktime(0, 0, 0, $dataEvento[1], 10));
-																$mes = translateMonth($mes);
-																$data = $dataEvento[2] . " " . $mes . " " . $dataEvento[0];
-	
-																$dataFinal = $data;
-																
-															} else {
-																$dataEvento = get_the_date('Y-m-d', $slide);
-																$dataEvento = explode("-", $dataEvento);
-																$mes = date('M', mktime(0, 0, 0, $dataEvento[1], 10));
-																$mes = translateMonth($mes);                                                                        
-																$dataFinal = $mes;
-															}
-                                                        }
+                                                                $dataFinal = $data;
+                                                                
+                                                            } else { // Se nao tiver a final mostra apenas a inicial
+                                                                if($dataInicial){
+                                                                    $dataEvento = $dataInicial;
+                                                                    $mes = date('M', mktime(0, 0, 0, $dataEvento[1], 10));
+                                                                    $mes = translateMonth($mes);
+                                                                    $data = $dataEvento[2] . " " . $mes . " " . $dataEvento[0];
 
-                                                    } elseif($campos['tipo_de_data'] == 'semana'){ // se for do tipo semana
-                                                        
-                                                        $semana = $campos['dia_da_semana'];													
-                                                
-                                                        $diasSemana = array();
-
-                                                        foreach($semana as $dias){
-
-                                                            $total = count($dias['selecione_os_dias']); 
-                                                            $i = 0;
-                                                            $diasShow = '';
-                                                            
-                                                            foreach($dias['selecione_os_dias'] as $diaS){
-                                                                $i++;
-                                                                //echo $dia . "<br>";
-                                                                if($total - $i == 1){
-                                                                    $diasShow .= $diaS . " ";
-                                                                } elseif($total != $i){
-                                                                    $diasShow .= $diaS . ", ";
+                                                                    $dataFinal = $data;
+                                                                    
                                                                 } else {
-                                                                    $diasShow .= "e " . $diaS;
-                                                                }	
-                                                                                                                        
-                                                            }
+                                                                    $dataEvento = get_the_date('Y-m-d', $slide);
+                                                                    $dataEvento = explode("-", $dataEvento);
+                                                                    $mes = date('M', mktime(0, 0, 0, $dataEvento[1], 10));
+                                                                    $mes = translateMonth($mes);                                                                        
+                                                                    $dataFinal = $mes;
+                                                                }                                                            
+                                                            }                                                           
+
+                                                        } elseif($campos['tipo_de_data'] == 'semana'){ // se for do tipo semana
+                                                            
+                                                            $semana = $campos['dia_da_semana'];													
+                                                            $semana = is_array($semana) ? array_values($semana) : [];
+                                                    
+                                                            $diasSemana = array();
+
+                                                            $show = [];
+                                                            foreach($semana as $dias){
+
+                                                                $dias['selecione_os_dias'] = is_array($dias['selecione_os_dias'] ?? null) ? $dias['selecione_os_dias'] : [];
+                                                                $total = count($dias['selecione_os_dias']); 
+                                                                $i = 0;
+                                                                $diasShow = '';
+                                                                
+                                                                foreach($dias['selecione_os_dias'] as $diaS){
+                                                                    $i++;
+                                                                    //echo $dia . "<br>";
+                                                                    if($total - $i == 1){
+                                                                        $diasShow .= $diaS . " ";
+                                                                    } elseif($total != $i){
+                                                                        $diasShow .= $diaS . ", ";
+                                                                    } elseif($total == 1){
+                                                                        $diasShow = $diaS;
+                                                                    } else {
+                                                                        $diasShow .= "e " . $diaS;
+                                                                    }	
+                                                                                                                            
+                                                                }
 
                                                             $show[] = $diasShow;
                                                             
@@ -338,38 +337,41 @@ class LoopUnidadesSlide extends LoopUnidades{
                                                         $dataFinal = $dias; 
                                                     }
 
-                                                }
-
-                                                if($tipoEvento == 'serie'){
-                                                    $participantes = get_field('ceus_participantes',  $slide);
-                                                    $countPart = count($participantes);
-                                                    $countPart = $countPart - 1;
-                                                    
-                                                    $dtInicial = $participantes[0]['data_serie'];
-                                                    $dtFinal = $participantes[$countPart]['data_serie'];
-    
-                                                    if($dtInicial['tipo_de_data'] == 'data' && $dtFinal['tipo_de_data'] == 'data'){
+                                                    }
+                                                    if($tipoEvento == 'serie'){
+                                                        $participantes = get_field('ceus_participantes',  $slide);
+                                                        $participantes = is_array($participantes) ? array_values($participantes) : [];
+                                                        $dataFinal = '';
+                                                        if ($participantes !== []) {
+                                                        $countPart = count($participantes);
+                                                        $countPart = $countPart - 1;
                                                         
-                                                        $dataInicial = explode("-", $dtInicial['data']);
-                                                        $dataFinal = explode("-", $dtFinal['data']);
-                                                        $mes = date('M', mktime(0, 0, 0, $dataFinal[1], 10));
-                                                        $mes = translateMonth($mes);
-    
-                                                        $data = $dataInicial[2] . " a " .  $dataFinal[2] . " " . $mes . " " . $dataFinal[0];
-    
-                                                        $dataFinal = $data;
-    
-                                                    } else {
-                                                        $dataFinal = 'Múltiplas Datas';
-                                                    }											
-                                                }
-                                            ?>
-                                            <p class="mb-0">
-                                                <i class="fa fa-calendar" aria-hidden="true"><span>icone calendario</span></i> <?php echo $dataFinal; ?>
-                                                <br>
-                                                <?php
-                                                    // Exibe os horários
-                                                    $horario = get_field('horario', $slide);
+                                                        $dtInicial = $participantes[0]['data_serie'];
+                                                        $dtFinal = $participantes[$countPart]['data_serie'];
+
+                                                        if($dtInicial['tipo_de_data'] == 'data' && $dtFinal['tipo_de_data'] == 'data'){
+
+                                                            $dataInicial = explode("-", $dtInicial['data']);
+                                                            $dataFinal = explode("-", $dtFinal['data']);
+                                                            $mes = date('M', mktime(0, 0, 0, $dataFinal[1], 10));
+                                                            $mes = translateMonth($mes);
+
+                                                            $data = $dataInicial[2] . " a " .  $dataFinal[2] . " " . $mes . " " . $dataFinal[0];
+
+                                                            $dataFinal = $data;
+
+                                                        } else {
+                                                            $dataFinal = 'Múltiplas Datas';
+                                                        }											
+                                                        }
+                                                    }
+                                                ?>
+                                                <p class="mb-0">
+                                                    <i class="fa fa-calendar" aria-hidden="true"></i> <?php echo $dataFinal; ?>
+                                                    <br>
+                                                    <?php
+                                                        // Exibe os horários
+                                                        $horario = get_field('horario', $slide);
 
                                                     
 

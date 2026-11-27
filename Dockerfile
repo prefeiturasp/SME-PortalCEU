@@ -1,4 +1,4 @@
-FROM registry.sme.prefeitura.sp.gov.br/wordpress/base:7.4-fpm-apache
+FROM registry.sme.prefeitura.sp.gov.br/wordpress/base:8.3.36-apache-trixie
 
 # sets GID and UID
 ENV PUID=33
