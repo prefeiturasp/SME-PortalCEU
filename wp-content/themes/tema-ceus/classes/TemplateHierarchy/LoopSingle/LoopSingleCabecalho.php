@@ -20,8 +20,88 @@ class LoopSingleCabecalho extends LoopSingle
 		?>
 		<div class="evento-title mt-3 mb-3 col-12 color-<?php echo $zona; ?>" id="Noticias">
             <div class="container">
-                <div class="row bg-event-title py-4">
-                    <div class="col-md-5 offset-md-1">
+                <div class="row bg-event-title">                   
+
+                    <div class="col-md-7 py-4 px-5 evento-infos d-flex align-content-between flex-wrap">
+						<div class="info-top w-100">
+							<?php
+								$atividades = get_the_terms( $post->ID, 'atividades_categories' );
+								$atividades = is_array($atividades) ? array_values($atividades) : [];
+								$listaAtividades = array();
+
+								if($atividades){
+									$atividadesTotal = count($atividades);
+								} else {
+									$atividadesTotal = 0;
+								}
+									
+								if($atividadesTotal > 1){
+									foreach($atividades as $atividade){
+										if($atividade->parent != 0){
+											$listaAtividades[] = $atividade->term_id;
+										} 
+									}
+								} elseif ($atividadesTotal === 1) {
+									$listaAtividades[] = $atividades[0]->term_id;
+								}
+
+								$total = count($listaAtividades); 
+								$k = 0;
+								$showAtividades = '';
+
+								foreach($listaAtividades as $atividade){
+									$k++;
+									if($k == 1){
+										$showAtividades .= '<a href="' . get_home_url() . '?s=&atividades[]=' . get_term( $atividade )->slug . '">' . get_term( $atividade )->name . "</a>";
+									} else {
+										$showAtividades .= ' ,<a href="' . get_home_url() . '?s=&atividades[]=' . get_term( $atividade )->slug . '">' . get_term( $atividade )->name . "</a>";
+									}
+								}
+							?>
+						
+							<p class="categ-dest w-100 m-0">
+								<?php echo $showAtividades; ?>
+							</p>
+
+							<h1 class="m-0 py-2 w-100"><?php echo get_the_title(); ?></h1>
+
+							<?php
+								$subtitulo = get_field('subtitulo', $post->ID);
+								if($subtitulo && $subtitulo != ''):						
+									echo '<h2>- ' . $subtitulo . '</h2>';
+								endif;
+							?>
+						</div>
+						
+						<div class="info-bottom w-100">
+							<?php
+								$post_categories = wp_get_post_categories( $post->ID );
+								$local = get_field('localizacao', $post->ID); 
+							?>
+
+							<p class="evento-unidade m-0 w-100 pb-3">
+								<i class="fa fa-map-marker" aria-hidden="true"></i> 
+								<?php
+									$local = get_field('localizacao', $post->ID); 
+									if(!$local):
+										if($tipo_evento == 'serie'){
+											echo 'Múltiplas Unidades';
+										} else {
+											echo '';
+										}
+																						
+									elseif($local == '31675' || $local == '31244'):
+								?>
+									<?php echo get_the_title($local); ?>
+								<?php else: ?>
+									<a href="<?php echo get_the_permalink($local); ?>"><?php echo get_the_title($local); ?></a>
+								<?php endif; ?>
+							</p>
+						</div>
+
+                    </div>
+
+					<div class="col-md-5 p-0">
 
 						<?php 
 							//$featured_img_url = get_the_post_thumbnail_url($post->ID, 'recorte-eventos');
@@ -44,6 +124,7 @@ class LoopSingleCabecalho extends LoopSingle
 						
 					<?php
 						$atividades = get_the_terms( $post->ID, 'atividades_categories' );
+						$atividades = is_array($atividades) ? array_values($atividades) : [];
 						$listaAtividades = array();
 
 						if (is_array($atividades) || $atividades instanceof Countable) {
@@ -58,7 +139,7 @@ class LoopSingleCabecalho extends LoopSingle
 									$listaAtividades[] = $atividade->term_id;
 								} 
 							}
-						} else {
+						} elseif ($atividadesTotal === 1) {
 							$listaAtividades[] = $atividades[0]->term_id;
 						}
 

@@ -1,10 +1,5 @@
 #!/bin/sh -e
 
-# This is the first program launched at container start.
-# We don't know where our binaries are and we cannot guarantee
-# that the default PATH can access them.
-# So this script needs to be entirely self-contained until it has
-# at least /command, /usr/bin and /bin in its PATH.
 set -e
 
 # Enable Redis Object Cache
