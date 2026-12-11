@@ -430,6 +430,8 @@ class LoopUnidadesSlide extends LoopUnidades{
                                     </div>
                                 </div>
                             </div>
+                                </div> <!-- end row -->
+                            </div> <!-- end carousel-item -->
                         <?php 
                             $l++;
                             endforeach; ?>
