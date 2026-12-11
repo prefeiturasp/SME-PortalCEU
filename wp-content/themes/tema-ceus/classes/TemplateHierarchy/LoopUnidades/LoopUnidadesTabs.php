@@ -937,6 +937,7 @@ class LoopUnidadesTabs extends LoopUnidades{
                                                             <?php echo $showAtividades; ?>
                                                         </div>
                                                         <h3><a href="<?php echo get_the_permalink(get_the_ID()); ?>"><?php echo get_the_title(); ?></a></h3>
+                                                        </div>
                                                         <?php
                                                             $campos = get_field('data', get_the_ID());
                                                             
@@ -1100,6 +1101,7 @@ class LoopUnidadesTabs extends LoopUnidades{
                                                                         }
                                                                     }
                                                                 ?>
+                                                            <p class="mb-0">
                                                                 <?php
                                                                     // Exibe os horários
                                                                     $horario = get_field('horario', get_the_ID());
@@ -1174,226 +1176,8 @@ class LoopUnidadesTabs extends LoopUnidades{
                             ?>                            
                         </div>
 
-                            <div class="search-home filtro-busca py-4 mb-5" id='programacao'>
-                                <div class="container">
-                                    
-                                    <div class="row">
-                                        <div class="col-sm-12">
-                                            
-                                            <p class='search-title'>Encontre atividades que você goste:</p>
-                                    
-                                            <?php 
-                                                
-                                                // Atividades
-                                                $terms = get_terms( array( 
-                                                    'taxonomy' => 'atividades_categories',
-                                                    'parent'   => 0,                                
-                                                    'hide_empty' => false
-                                                ) );
-
-                                                // Publico Alvo
-                                                $publicos = get_terms( array( 
-                                                    'taxonomy' => 'publico_categories',
-                                                    'parent'   => 0,                                
-                                                    'hide_empty' => false
-                                                ) );
-
-                                                // Faixa Etaria
-                                                $faixas = get_terms( array( 
-                                                    'taxonomy' => 'faixa_categories',
-                                                    'parent'   => 0,
-                                                    'hide_empty' => false
-                                                ) );
-
-                                                // Unidades
-                                                $unidades = get_terms( array( 
-                                                    'taxonomy' => 'category',
-                                                    'parent'   => 0,                                
-                                                    'hide_empty' => false,
-                                                    'exclude' => 1
-                                                ) );
-
-                                                // Periodo
-                                                $periodos = get_terms( array( 
-                                                    'taxonomy' => 'periodo_categories',
-                                                    'parent'   => 0,                                
-                                                    'hide_empty' => false,
-                                                    'exclude' => 1
-                                                ) );
-                                                
-                                            ?>
-                                        </div>
-
-                                        <form action="<?php echo home_url( '/' ); ?>"  id="searchform" class="col-12 form-prog">
-                                            <div class="row">
-                                                <div class="col-9">
-                                                    <div class="row">
-                                                        <input id="prodId" name="tipo" type="hidden" value="programacao">
-
-                                                        <div class="col-sm-4 mt-3">
-                                                            <input type="text" name="s" class="form-control" placeholder="Busque por palavra-chave" value="<?= $_GET['s']; ?>">
-                                                        </div>
-
-                                                        <div class="col-sm-4 mt-3">
-                                                            <select name="atividades[]" multiple="multiple" class="ms-list-1">
-                                                                <?php if ( !empty( $terms ) && !is_wp_error( $terms ) ): ?>
-                                                                    <?php foreach( $terms as $parent_term ) : ?>
-                                                                        <?php
-                                                                            $term_children = get_term_children($parent_term->term_id, 'atividades_categories');
-                                                                            if(is_array($term_children) && $term_children !== []):
-                                                                        ?>
-                                                                            <optgroup label="<?= $parent_term->name; ?>">
-                                                                                <?php foreach($term_children as $term): 
-                                                                                    $categoria = get_term( $term, 'atividades_categories' );
-                                                                                    if (!($categoria instanceof \WP_Term)) { continue; }
-                                                                                ?>
-                                                                                    <?php if(in_array($categoria->slug, $filtros['atividades'])) :?>
-                                                                                        <option value="<?= $categoria->slug; ?>" selected><?= $categoria->name; ?></option>
-                                                                                    <?php else: ?>
-                                                                                        <option value="<?= $categoria->slug; ?>"><?= $categoria->name; ?></option>
-                                                                                    <?php endif; ?>
-                                                                                <?php endforeach; ?>
-                                                                            </optgroup>
-                                                                        <?php else: ?>
-                                                                            <option value="<?= $parent_term->slug; ?>"><?= $parent_term->name; ?></option>
-                                                                        <?php endif; ?>
-                                                                    <?php endforeach; ?>
-                                                                <?php endif; ?>                                                   
-                                                            </select>
-                                                        </div>
-
-                                                        <div class="col-sm-4 mt-3">
-                                                            <select name="data[]" multiple="multiple" class="ms-list-9"> 
-                                                                <optgroup label="Dia da semana">
-                                                                    <option value="segunda" <?= in_array('segunda', $filtros['data']) ? "selected" : ""; ?>>Segunda</option>
-                                                                    <option value="terca" <?= in_array('terca', $filtros['data']) ? "selected" : ""; ?>>Terça</option>
-                                                                    <option value="quarta" <?= in_array('quarta', $filtros['data']) ? "selected" : ""; ?>>Quarta</option>
-                                                                    <option value="quinta" <?= in_array('quinta', $filtros['data']) ? "selected" : ""; ?>>Quinta</option>
-                                                                    <option value="sexta" <?= in_array('sexta', $filtros['data']) ? "selected" : ""; ?>>Sexta</option>
-                                                                    <option value="sabado" <?= in_array('sabado', $filtros['data']) ? "selected" : ""; ?>>Sábado</option>
-                                                                    <option value="domingo" <?= in_array('domingo', $filtros['data']) ? "selected" : ""; ?>>Domingo</option>
-                                                                </optgroup>
-                                                            </select>
-                                                        </div>
-
-                                                        <div class="col-sm-4 mt-3 filtros-extra">                                
-                                                            <select name="faixaEtaria[]" multiple="multiple" class="ms-list-4">                        
-                                                                <?php if ( !empty( $faixas ) && !is_wp_error( $faixas ) ): ?>
-                                                                    <?php foreach( $faixas as $parent_term ) : ?>
-                                                                        <?php
-                                                                            $term_children = get_term_children($parent_term->term_id, 'faixa_categories');
-                                                                            if(is_array($term_children) && $term_children !== []):
-                                                                        ?>
-                                                                            <optgroup label="<?= $parent_term->name; ?>">
-                                                                                <?php foreach($term_children as $term): 
-                                                                                    $faixa_etaria = get_term( $term, 'faixa_categories' );
-                                                                                    if (!($faixa_etaria instanceof \WP_Term)) { continue; }
-                                                                                ?>
-                                                                                    <?php if(in_array($faixa_etaria->slug, $filtros['faixaEtaria'])) :?>                                                    	
-                                                                                        <option value="<?= $faixa_etaria->slug; ?>" selected><?= $faixa_etaria->name; ?></option>
-                                                                                    <?php else: ?>
-                                                                                        <option value="<?= $faixa_etaria->slug; ?>"><?= $faixa_etaria->name; ?></option>
-                                                                                    <?php endif; ?>
-                                                                                    
-                                                                                <?php endforeach; ?>
-                                                                            </optgroup>
-                                                                        <?php else: ?>
-                                                                            <option value="<?= $parent_term->slug; ?>"><?= $parent_term->name; ?></option>
-                                                                        <?php endif; ?>
-                                                                    <?php endforeach; ?>
-                                                                <?php endif; ?>                      
-                                                            </select>
-                                                        </div>
-
-                                                        <div class="col-sm-4 mt-3 filtros-extra">
-                                                            <select name="publico[]" multiple="multiple" class="ms-list-3">                        
-                                                                <?php foreach (is_array($publicos) ? $publicos : [] as $publico): ?>
-                                                                    <?php if(in_array($publico->slug, $filtros['publico'])) :?>										
-                                                                        <option value="<?php echo $publico->slug; ?>" selected><?php echo $publico->name; ?></option>
-                                                                    <?php else: ?>
-                                                                        <option value="<?php echo $publico->slug; ?>"><?php echo $publico->name; ?></option>
-                                                                    <?php endif; ?>                                    
-                                                                <?php endforeach; ?>                    
-                                                            </select>
-                                                        </div>
-
-                                                        <div class="col-sm-4 mt-3 filtros-extra">
-                                                            <select name="unidades[]" multiple="multiple" class="ms-list-5">
-                                                                <?php
-                                                                        $currentID = get_the_id();
-                                                                        $argsUnidades = array(
-                                                                            'post_type' => 'unidade',
-                                                                            'posts_per_page' => -1,
-                                                                            'post__not_in' => array(31675, 31244),
-                                                                            'orderby' => 'title',
-                                                                            'order'   => 'ASC',
-                                                                            'post_status' => array('publish', 'pending'),
-                                                                        );
-
-                                                                        $todasUnidades = new \WP_Query( $argsUnidades );
-                                                                        $atual = get_the_ID();
-                                                
-                                                                        // The Loop
-                                                                        if ( $todasUnidades->have_posts() ) {
-                                                                            
-                                                                            while ( $todasUnidades->have_posts() ) {
-                                                                                $todasUnidades->the_post();
-                                                                                
-
-                                                                                $titulo = htmlentities(get_the_title());
-                                                                                $seletor = explode (" &amp;", $titulo);
-
-                                                                                if( get_the_ID() == $atual ) {
-                                                                                    echo '<option selected value="' . get_the_id() .'">' . $seletor[0] .'</option>';
-                                                                                } else {
-                                                                                    echo '<option value="' . get_the_id() .'">' . $seletor[0] .'</option>';
-                                                                                }
-                                                                                
-                                                                            }
-                                                                        
-                                                                        }
-                                                                        wp_reset_postdata();
-                                                                    ?>      
-                                                            </select>
-                                                        </div>
-
-                                                        <div class="col-sm-8 mt-3 filtros-extra">
-                                                            <div id='date-range'>
-                                                                <div class="input-daterange input-group" id="datepicker">
-                                                                    <input type="text" class="input-sm form-control" name="start" value="<?= esc_attr(is_string($_GET['start'] ?? null) ? $_GET['start'] : ''); ?>" placeholder="Data" />
-                                                                    <span class="input-group-addon px-2">Até</span>
-                                                                    <input type="text" class="input-sm form-control" name="end" value="<?= esc_attr(is_string($_GET['end'] ?? null) ? $_GET['end'] : ''); ?>" placeholder="Data" />
-                                                                </div>
-                                                            </div>
-                                                        </div>
-
-                                                        <div class="col-sm-4 mt-3 filtros-extra">
-                                                            <select name="periodos[]" multiple="multiple" class="ms-list-8">
-                                                                <option value='manha' <?= in_array('manha', $filtros['periodos']) ? "selected" : ""; ?>>Manhã</option>
-                                                                <option value='tarde' <?= in_array('tarde', $filtros['periodos']) ? "selected" : ""; ?>>Tarde</option>
-                                                                <option value='noite' <?= in_array('noite', $filtros['periodos']) ? "selected" : ""; ?>>Noite</option>                        
-                                                            </select>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                <div class="col-3 d-flex flex-column">
-                                                <div class="mt-auto d-flex justify-content-between">                            
-                                                        <button type="submit" class="btn btn-search">Buscar</button>
-                                                        <a href="<?= get_home_url();?>/programacao" class="btn btn-outline-primary mr-3">Limpar filtros</a>
-                                                    </div>
-                                                </div>
-                                                <div class="col-12 text-center mt-3">
-                                                    <button type="button" id="toggle-filtros" class="btn-filtros"><i class="fa fa-plus" aria-hidden="true"></i><span>Mais filtros</span></button>
-                                                </div>
-                                            </div>
-                                        </form>
-                                        
-                                    </div> <!-- end row -->
-                                </div>
-                            </div>
-
-                            <div class="listagem-eventos">
-                                <div class="container">
+                        <div class="listagem-eventos">
+                            <div class="container">
                                 <?php
                                     
                                     // Atividades Permanentes
@@ -1432,334 +1216,335 @@ class LoopUnidadesTabs extends LoopUnidades{
                                     wp_enqueue_script('slick_func_js');
                                     wp_enqueue_script('lightbox_js');
 
-                                // The Query
-                                $the_query = new \WP_Query( $args );
+                                    // The Query
+                                    $the_query = new \WP_Query( $args );
 
-                                // The Loop
-                                if ( $the_query->have_posts() ) {
+                                    // The Loop
+                                    if ( $the_query->have_posts() ) {
 
-                                    echo '<div class="title-ativi">';
-                                        echo '<h2>Atividades Permanentes</h2><hr>';                                    
-                                        echo '<a href="' . get_home_url() . '/?s=&tipo_atividade=permanente&unidades[]=' . get_the_ID() . '">Ver todas</a>';
-                                    echo '</div>';
+                                        echo '<div class="title-ativi">';
+                                            echo '<h2>Atividades Permanentes</h2><hr>';                                    
+                                            echo '<a href="' . get_home_url() . '/?s=&tipo_atividade=permanente&unidades[]=' . get_the_ID() . '">Ver todas</a>';
+                                        echo '</div>';
 
-                                    echo '<div class="row mb-4">';
+                                        echo '<div class="row mb-4">';
 
-                                        while ( $the_query->have_posts() ) {
-                                            $the_query->the_post();
+                                            while ( $the_query->have_posts() ) {
+                                                $the_query->the_post();
 
-                                            $tipo_data = get_field('data_tipo_de_data');
-                                            $data = get_field('data_data');
-                                            
-                                        ?>
-                                            <div class="col-sm-12 col-md-6 col-lg-3 mb-4">                                    
-                                                <div class="card-eventos">
-                                                    <div class="card-eventos-img">
-                                                        <?php 
-                                                            //$featured_img_url = get_the_post_thumbnail_url(get_the_ID(), 'recorte-unidades');
-                                                            $imgSelect = get_field('capa_do_evento', get_the_ID());
-                                                            $tipo = get_field('tipo_de_evento_selecione_o_evento', get_the_ID());
-                                                            $online = get_field('tipo_de_evento_online', get_the_ID());
-                                                            $tipoEvento = get_field('tipo_de_evento_tipo', get_the_ID());
+                                                $tipo_data = get_field('data_tipo_de_data');
+                                                $data = get_field('data_data');
+                                                
+                                            ?>
+                                                <div class="col-sm-12 col-md-6 col-lg-3 mb-4">                                    
+                                                    <div class="card-eventos">
+                                                        <div class="card-eventos-img">
+                                                            <?php 
+                                                                //$featured_img_url = get_the_post_thumbnail_url(get_the_ID(), 'recorte-unidades');
+                                                                $imgSelect = get_field('capa_do_evento', get_the_ID());
+                                                                $tipo = get_field('tipo_de_evento_selecione_o_evento', get_the_ID());
+                                                                $online = get_field('tipo_de_evento_online', get_the_ID());
+                                                                $tipoEvento = get_field('tipo_de_evento_tipo', get_the_ID());
 
-                                                            $featured_img_url = wp_get_attachment_image_src($imgSelect, 'recorte-eventos');
-                                                            if($featured_img_url){
-                                                                $imgEvento = $featured_img_url[0];
-                                                                //$thumbnail_id = get_post_thumbnail_id( get_the_ID() );
-                                                                $alt = get_post_meta($imgSelect, '_wp_attachment_image_alt', true);  
-                                                            } else {
-                                                                $imgEvento = get_template_directory_uri().'/img/placeholder_portal_ceus.jpg';
-                                                                $alt = get_the_title(get_the_ID());
-                                                            }
-                                                        ?>
-                                                        <a href="<?php echo get_the_permalink(get_the_ID()); ?>"><img src="<?php echo $imgEvento; ?>" class="img-fluid d-block" alt="<?php echo $alt; ?>"></a>
-                                                        <?php if($tipo && $tipo != '') : 
-                                                            echo '<span class="flag-pdf-full">';
-                                                                echo get_the_title($tipo);
-                                                            echo '</span>';                                           
-                                                        endif; ?>                                      
-
-                                                            <?php if($online && $online != '') : 
-                                                                if($tipo && $tipo != ''){
-                                                                    $customClass = 'mt-tags';
-                                                                }
-                                                                echo '<span class="flag-pdf-full ' . $customClass . '">';
-                                                                    echo "Evento on-line";
-                                                                echo '</span>';
-                                                            endif; ?>
-                                                        </div>
-                                                        <div class="card-eventos-content p-2">
-
-                                                            <div class="info-top">
-                                                                <div class="evento-categ border-bottom pb-1">
-                                                                    <?php
-                                                                        $atividades = get_the_terms( get_the_ID(), 'atividades_categories' );
-                                                                        $atividades = is_array($atividades) ? array_values($atividades) : [];
-                                                                        $listaAtividades = array();
-
-                                                                $atividadesTotal = count($atividades);
-
-                                                                        if($atividadesTotal > 1){
-                                                                            foreach($atividades as $atividade){
-                                                                                if($atividade->parent != 0){
-                                                                                    $listaAtividades[] = $atividade->term_id;
-                                                                                } 
-                                                                            }
-                                                                        } elseif ($atividadesTotal === 1) {
-                                                                            $listaAtividades[] = $atividades[0]->term_id;
-                                                                        }
-
-                                                                $total = count($listaAtividades); 
-                                                                $k = 0;
-                                                                $showAtividades = '';
-
-                                                                foreach($listaAtividades as $atividade){
-                                                                    $k++;
-                                                                    if($k == 1){
-                                                                        $showAtividades .= '<a href="' . get_home_url() . '?s=&atividades[]=' . get_term( $atividade )->slug . '">' . get_term( $atividade )->name . "</a>";
-                                                                    } else {
-                                                                        $showAtividades .= ' ,<a href="' . get_home_url() . '?s=&atividades[]=' . get_term( $atividade )->slug . '">' . get_term( $atividade )->name . "</a>";
-                                                                    }
+                                                                $featured_img_url = wp_get_attachment_image_src($imgSelect, 'recorte-eventos');
+                                                                if($featured_img_url){
+                                                                    $imgEvento = $featured_img_url[0];
+                                                                    //$thumbnail_id = get_post_thumbnail_id( get_the_ID() );
+                                                                    $alt = get_post_meta($imgSelect, '_wp_attachment_image_alt', true);  
+                                                                } else {
+                                                                    $imgEvento = get_template_directory_uri().'/img/placeholder_portal_ceus.jpg';
+                                                                    $alt = get_the_title(get_the_ID());
                                                                 }
                                                             ?>
-                                                            <?php echo $showAtividades; ?>
-                                                        </div>
-                                                        <h3><a href="<?php echo get_the_permalink(get_the_ID()); ?>"><?php echo get_the_title(); ?></a></h3>
-                                                        <?php
-                                                            $campos = get_field('data', get_the_ID());
-                                                            
-                                                            // Verifica se possui campos
-                                                            if($campos){
+                                                            <a href="<?php echo get_the_permalink(get_the_ID()); ?>"><img src="<?php echo $imgEvento; ?>" class="img-fluid d-block" alt="<?php echo $alt; ?>"></a>
+                                                            <?php if($tipo && $tipo != '') : 
+                                                                echo '<span class="flag-pdf-full">';
+                                                                    echo get_the_title($tipo);
+                                                                echo '</span>';                                           
+                                                            endif; ?>                                      
 
-                                                                //print_r($campos);
-
-                                                                if($campos['tipo_de_data'] == 'data'){ // Se for do tipo data
-                                                                    
-                                                                    $dataEvento = $campos['data'];
-
-                                                                    if($dataEvento){
-                                                                        $dataEvento = explode("-", $dataEvento);
-                                                                        $mes = date('M', mktime(0, 0, 0, $dataEvento[1], 10));
-                                                                        $mes = translateMonth($mes);
-                                                                        $data = $dataEvento[2] . " " . $mes . " " . $dataEvento[0];
-
-                                                                        $dataFinal = $data;
-                                                                        
-                                                                    } else {
-                                                                        $dataEvento = get_the_date('Y-m-d');
-                                                                        $dataEvento = explode("-", $dataEvento);
-                                                                        $mes = date('M', mktime(0, 0, 0, $dataEvento[1], 10));
-                                                                        $mes = translateMonth($mes);                                                                        
-                                                                        $dataFinal = $mes;
+                                                                <?php if($online && $online != '') : 
+                                                                    if($tipo && $tipo != ''){
+                                                                        $customClass = 'mt-tags';
                                                                     }
+                                                                    echo '<span class="flag-pdf-full ' . $customClass . '">';
+                                                                        echo "Evento on-line";
+                                                                    echo '</span>';
+                                                                endif; ?>
+                                                            </div>
+                                                            <div class="card-eventos-content p-2">
 
-                                                                        } elseif($campos['tipo_de_data'] == 'semana'){ // se for do tipo semana
-                                                                            
-                                                                            $semana = $campos['dia_da_semana'];
-                                                                            $semana = is_array($semana) ? array_values($semana) : [];
-                                                                            $diasSemana = array();
-                                                                            $show = array();
+                                                                <div class="info-top">
+                                                                    <div class="evento-categ border-bottom pb-1">
+                                                                        <?php
+                                                                            $atividades = get_the_terms( get_the_ID(), 'atividades_categories' );
+                                                                            $atividades = is_array($atividades) ? array_values($atividades) : [];
+                                                                            $listaAtividades = array();
 
-                                                                            $show = [];
-                                                                            foreach($semana as $dias){
+                                                                    $atividadesTotal = count($atividades);
 
-                                                                                $dias['selecione_os_dias'] = is_array($dias['selecione_os_dias'] ?? null) ? $dias['selecione_os_dias'] : [];
-                                                                                $total = count($dias['selecione_os_dias']); 
-                                                                                $i = 0;
-                                                                                $diasShow = '';
-                                                                                
-                                                                                foreach($dias['selecione_os_dias'] as $diaS){
-                                                                                    $i++;
-                                                                                    //echo $dia . "<br>";
-                                                                                    if($total - $i == 1){
-                                                                                        $diasShow .= $diaS . " ";
-                                                                                    } elseif($total != $i){
-                                                                                        $diasShow .= $diaS . ", ";
-                                                                                    } elseif($total == 1){
-                                                                                        $diasShow = $diaS;
-                                                                                    } else {
-                                                                                        $diasShow .= "e " . $diaS;
-                                                                                    }	
-                                                                                                                                            
+                                                                            if($atividadesTotal > 1){
+                                                                                foreach($atividades as $atividade){
+                                                                                    if($atividade->parent != 0){
+                                                                                        $listaAtividades[] = $atividade->term_id;
+                                                                                    } 
                                                                                 }
-
-                                                                        $show[] = $diasShow;
-                                                                        
-                                                                    }
-                                                                    
-                                                                    $totalDias = count($show);
-                                                                    $j = 0;	
-                                                                    
-                                                                    $dias = '';
-
-                                                                    foreach($show as $diaShow){
-                                                                        $j++;
-                                                                        if($j == 1){
-                                                                            $dias .= $diaShow . " ";                                                        
-                                                                        } else {
-                                                                            $dias .= "/ " . $diaShow;
-                                                                        }
-                                                                    }
-
-                                                                    if(!$dias){
-                                                                        $dataEvento = get_the_date('Y-m-d');
-                                                                        $dataEvento = explode("-", $dataEvento);
-                                                                        $mes = date('M', mktime(0, 0, 0, $dataEvento[1], 10));
-                                                                        $mes = translateMonth($mes);                                                                        
-                                                                        $dias = $mes;
-                                                                    }
-
-                                                                    $dataFinal = $dias; 
-
-                                                                            $dias = '';
-                                                                            $show = [];
-                                                                            
-                                                                        } elseif($campos['tipo_de_data'] == 'periodo'){
-                                                                            
-                                                                            $dataInicial = $campos['data'];
-                                                                            $dataFinal = $campos['data_final'];
-
-                                                                    if($dataFinal){ // Verifica se possui a data final
-                                                                        $dataInicial = explode("-", $dataInicial);
-                                                                        $dataFinal = explode("-", $dataFinal);
-                                                                        if($dataInicial[1] != $dataFinal[1]){
-                                                                            $mesIni = date('M', mktime(0, 0, 0, $dataInicial[1], 10));
-                                                                            $mesIni = translateMonth($mesIni);
-                
-                                                                            $mesFinal = date('M', mktime(0, 0, 0, $dataFinal[1], 10));
-                                                                            $mesFinal = translateMonth($mesFinal);
-                
-                                                                            $data = $dataInicial[2] . ' '. $mesIni . " a " .  $dataFinal[2] . " " . $mesFinal . " " . $dataFinal[0];
-                                                                        } else {
-                                                                            $mes = date('M', mktime(0, 0, 0, $dataFinal[1], 10));
-                                                                            $mes = translateMonth($mes);
-                
-                                                                            $data = $dataInicial[2] . " a " .  $dataFinal[2] . " " . $mes . " " . $dataFinal[0];
-                                                                        }
-
-                                                                                $dataFinal = $data;
-                                                                            } else { // Se nao tiver a final mostra apenas a inicial
-                                                                                if($dataInicial){
-                                                                                    $dataEvento = $dataInicial;
-                                                                                    $mes = date('M', mktime(0, 0, 0, $dataEvento[1], 10));
-                                                                                    $mes = translateMonth($mes);
-                                                                                    $data = $dataEvento[2] . " " . $mes . " " . $dataEvento[0];
-
-                                                                                    $dataFinal = $data;
-                                                                                    
-                                                                                } else {
-                                                                                    $dataEvento = get_the_date('Y-m-d');
-                                                                                    $dataEvento = explode("-", $dataEvento);
-                                                                                    $mes = date('M', mktime(0, 0, 0, $dataEvento[1], 10));
-                                                                                    $mes = translateMonth($mes);                                                                        
-                                                                                    $dataFinal = $mes;
-                                                                                }
+                                                                            } elseif ($atividadesTotal === 1) {
+                                                                                $listaAtividades[] = $atividades[0]->term_id;
                                                                             }
 
-                                                                }
+                                                                    $total = count($listaAtividades); 
+                                                                    $k = 0;
+                                                                    $showAtividades = '';
 
-                                                            }
-
-                                                                    if($tipoEvento == 'serie'){
-                                                                        $participantes = get_field('ceus_participantes',  get_the_ID());
-                                                                        $participantes = is_array($participantes) ? array_values($participantes) : [];
-                                                                        $dataFinal = '';
-                                                                        if ($participantes !== []) {
-                                                                        $countPart = count($participantes);
-                                                                        $countPart = $countPart - 1;
-                                                                        
-                                                                        $dtInicial = $participantes[0]['data_serie'];
-                                                                        $dtFinal = $participantes[$countPart]['data_serie'];
-
-                                                                    if($dtInicial['tipo_de_data'] == 'data' && $dtFinal['tipo_de_data'] == 'data'){
-
-                                                                        $dataInicial = explode("-", $dtInicial['data']);
-                                                                        $dataFinal = explode("-", $dtFinal['data']);
-                                                                        $mes = date('M', mktime(0, 0, 0, $dataFinal[1], 10));
-                                                                        $mes = translateMonth($mes);
-
-                                                                        $data = $dataInicial[2] . " a " .  $dataFinal[2] . " " . $mes . " " . $dataFinal[0];
-
-                                                                        $dataFinal = $data;
-
+                                                                    foreach($listaAtividades as $atividade){
+                                                                        $k++;
+                                                                        if($k == 1){
+                                                                            $showAtividades .= '<a href="' . get_home_url() . '?s=&atividades[]=' . get_term( $atividade )->slug . '">' . get_term( $atividade )->name . "</a>";
                                                                         } else {
-                                                                            $dataFinal = 'Múltiplas Datas';
-                                                                        }											
+                                                                            $showAtividades .= ' ,<a href="' . get_home_url() . '?s=&atividades[]=' . get_term( $atividade )->slug . '">' . get_term( $atividade )->name . "</a>";
                                                                         }
                                                                     }
                                                                 ?>
-                                                                <?php
-                                                                    // Exibe os horários
-                                                                    $horario = get_field('horario', get_the_ID());
+                                                                <?php echo $showAtividades; ?>
+                                                            </div>
+                                                            <h3><a href="<?php echo get_the_permalink(get_the_ID()); ?>"><?php echo get_the_title(); ?></a></h3>
+                                                            </div>
+                                                            <?php
+                                                                $campos = get_field('data', get_the_ID());
+                                                                
+                                                                // Verifica se possui campos
+                                                                if($campos){
 
+                                                                    //print_r($campos);
+
+                                                                    if($campos['tipo_de_data'] == 'data'){ // Se for do tipo data
                                                                         
+                                                                        $dataEvento = $campos['data'];
 
-                                                                        if($horario['selecione_o_horario'] == 'horario'){
-                                                                            $hora = $horario['hora'];
-                                                                        } elseif($horario['selecione_o_horario'] == 'periodo'){
+                                                                        if($dataEvento){
+                                                                            $dataEvento = explode("-", $dataEvento);
+                                                                            $mes = date('M', mktime(0, 0, 0, $dataEvento[1], 10));
+                                                                            $mes = translateMonth($mes);
+                                                                            $data = $dataEvento[2] . " " . $mes . " " . $dataEvento[0];
+
+                                                                            $dataFinal = $data;
                                                                             
-                                                                            $hora = '';
-                                                                            $k = 0;
-                                                                            
-                                                                            foreach($horario['hora_periodo'] as $periodo){
-                                                                                //print_r($periodo['periodo_hora_final']);
+                                                                        } else {
+                                                                            $dataEvento = get_the_date('Y-m-d');
+                                                                            $dataEvento = explode("-", $dataEvento);
+                                                                            $mes = date('M', mktime(0, 0, 0, $dataEvento[1], 10));
+                                                                            $mes = translateMonth($mes);                                                                        
+                                                                            $dataFinal = $mes;
+                                                                        }
+
+                                                                            } elseif($campos['tipo_de_data'] == 'semana'){ // se for do tipo semana
                                                                                 
-                                                                                if($periodo['periodo_hora_inicio']){
+                                                                                $semana = $campos['dia_da_semana'];
+                                                                                $semana = is_array($semana) ? array_values($semana) : [];
+                                                                                $diasSemana = array();
+                                                                                $show = array();
 
-                                                                                    if($k > 0){
-                                                                                        $hora .= ' / ';
+                                                                                $show = [];
+                                                                                foreach($semana as $dias){
+
+                                                                                    $dias['selecione_os_dias'] = is_array($dias['selecione_os_dias'] ?? null) ? $dias['selecione_os_dias'] : [];
+                                                                                    $total = count($dias['selecione_os_dias']); 
+                                                                                    $i = 0;
+                                                                                    $diasShow = '';
+                                                                                    
+                                                                                    foreach($dias['selecione_os_dias'] as $diaS){
+                                                                                        $i++;
+                                                                                        //echo $dia . "<br>";
+                                                                                        if($total - $i == 1){
+                                                                                            $diasShow .= $diaS . " ";
+                                                                                        } elseif($total != $i){
+                                                                                            $diasShow .= $diaS . ", ";
+                                                                                        } elseif($total == 1){
+                                                                                            $diasShow = $diaS;
+                                                                                        } else {
+                                                                                            $diasShow .= "e " . $diaS;
+                                                                                        }	
+                                                                                                                                                
                                                                                     }
 
-                                                                                    $hora .= $periodo['periodo_hora_inicio'];
+                                                                            $show[] = $diasShow;
+                                                                            
+                                                                        }
+                                                                        
+                                                                        $totalDias = count($show);
+                                                                        $j = 0;	
+                                                                        
+                                                                        $dias = '';
 
-                                                                                } 
-                                                                                
-                                                                                if ($periodo['periodo_hora_final']){
+                                                                        foreach($show as $diaShow){
+                                                                            $j++;
+                                                                            if($j == 1){
+                                                                                $dias .= $diaShow . " ";                                                        
+                                                                            } else {
+                                                                                $dias .= "/ " . $diaShow;
+                                                                            }
+                                                                        }
 
-                                                                                    $hora .= ' às ' . $periodo['periodo_hora_final'];
+                                                                        if(!$dias){
+                                                                            $dataEvento = get_the_date('Y-m-d');
+                                                                            $dataEvento = explode("-", $dataEvento);
+                                                                            $mes = date('M', mktime(0, 0, 0, $dataEvento[1], 10));
+                                                                            $mes = translateMonth($mes);                                                                        
+                                                                            $dias = $mes;
+                                                                        }
 
-                                                                                }
+                                                                        $dataFinal = $dias; 
+
+                                                                                $dias = '';
+                                                                                $show = [];
                                                                                 
-                                                                                $k++;
+                                                                            } elseif($campos['tipo_de_data'] == 'periodo'){
                                                                                 
+                                                                                $dataInicial = $campos['data'];
+                                                                                $dataFinal = $campos['data_final'];
+
+                                                                        if($dataFinal){ // Verifica se possui a data final
+                                                                            $dataInicial = explode("-", $dataInicial);
+                                                                            $dataFinal = explode("-", $dataFinal);
+                                                                            if($dataInicial[1] != $dataFinal[1]){
+                                                                                $mesIni = date('M', mktime(0, 0, 0, $dataInicial[1], 10));
+                                                                                $mesIni = translateMonth($mesIni);
+                    
+                                                                                $mesFinal = date('M', mktime(0, 0, 0, $dataFinal[1], 10));
+                                                                                $mesFinal = translateMonth($mesFinal);
+                    
+                                                                                $data = $dataInicial[2] . ' '. $mesIni . " a " .  $dataFinal[2] . " " . $mesFinal . " " . $dataFinal[0];
+                                                                            } else {
+                                                                                $mes = date('M', mktime(0, 0, 0, $dataFinal[1], 10));
+                                                                                $mes = translateMonth($mes);
+                    
+                                                                                $data = $dataInicial[2] . " a " .  $dataFinal[2] . " " . $mes . " " . $dataFinal[0];
                                                                             }
 
-                                                                        }else {
-                                                                            $hora = '';
+                                                                                    $dataFinal = $data;
+                                                                                } else { // Se nao tiver a final mostra apenas a inicial
+                                                                                    if($dataInicial){
+                                                                                        $dataEvento = $dataInicial;
+                                                                                        $mes = date('M', mktime(0, 0, 0, $dataEvento[1], 10));
+                                                                                        $mes = translateMonth($mes);
+                                                                                        $data = $dataEvento[2] . " " . $mes . " " . $dataEvento[0];
+
+                                                                                        $dataFinal = $data;
+                                                                                        
+                                                                                    } else {
+                                                                                        $dataEvento = get_the_date('Y-m-d');
+                                                                                        $dataEvento = explode("-", $dataEvento);
+                                                                                        $mes = date('M', mktime(0, 0, 0, $dataEvento[1], 10));
+                                                                                        $mes = translateMonth($mes);                                                                        
+                                                                                        $dataFinal = $mes;
+                                                                                    }
+                                                                                }
+
+                                                                    }
+
+                                                                }
+
+                                                                        if($tipoEvento == 'serie'){
+                                                                            $participantes = get_field('ceus_participantes',  get_the_ID());
+                                                                            $participantes = is_array($participantes) ? array_values($participantes) : [];
+                                                                            $dataFinal = '';
+                                                                            if ($participantes !== []) {
+                                                                            $countPart = count($participantes);
+                                                                            $countPart = $countPart - 1;
+                                                                            
+                                                                            $dtInicial = $participantes[0]['data_serie'];
+                                                                            $dtFinal = $participantes[$countPart]['data_serie'];
+
+                                                                        if($dtInicial['tipo_de_data'] == 'data' && $dtFinal['tipo_de_data'] == 'data'){
+
+                                                                            $dataInicial = explode("-", $dtInicial['data']);
+                                                                            $dataFinal = explode("-", $dtFinal['data']);
+                                                                            $mes = date('M', mktime(0, 0, 0, $dataFinal[1], 10));
+                                                                            $mes = translateMonth($mes);
+
+                                                                            $data = $dataInicial[2] . " a " .  $dataFinal[2] . " " . $mes . " " . $dataFinal[0];
+
+                                                                            $dataFinal = $data;
+
+                                                                            } else {
+                                                                                $dataFinal = 'Múltiplas Datas';
+                                                                            }											
+                                                                            }
                                                                         }
+                                                                    ?>
+                                                                <p class="mb-0">
+                                                                    <?php
+                                                                        // Exibe os horários
+                                                                        $horario = get_field('horario', get_the_ID());
+
+                                                                            
+
+                                                                            if($horario['selecione_o_horario'] == 'horario'){
+                                                                                $hora = $horario['hora'];
+                                                                            } elseif($horario['selecione_o_horario'] == 'periodo'){
+                                                                                
+                                                                                $hora = '';
+                                                                                $k = 0;
+                                                                                
+                                                                                foreach($horario['hora_periodo'] as $periodo){
+                                                                                    //print_r($periodo['periodo_hora_final']);
+                                                                                    
+                                                                                    if($periodo['periodo_hora_inicio']){
+
+                                                                                        if($k > 0){
+                                                                                            $hora .= ' / ';
+                                                                                        }
+
+                                                                                        $hora .= $periodo['periodo_hora_inicio'];
+
+                                                                                    } 
+                                                                                    
+                                                                                    if ($periodo['periodo_hora_final']){
+
+                                                                                        $hora .= ' às ' . $periodo['periodo_hora_final'];
+
+                                                                                    }
+                                                                                    
+                                                                                    $k++;
+                                                                                    
+                                                                                }
+
+                                                                            }else {
+                                                                                $hora = '';
+                                                                            }
+                                                                ?>
+                                                                <?php if($hora) : ?>                                           
+                                                                    <i class="fa fa-clock-o" aria-hidden="true"></i> <?php echo convertHour($hora); ?>
+                                                                <?php endif; ?>
+                                                                <?php if($tipoEvento == 'serie'): ?>
+                                                                    <i class="fa fa-clock-o" aria-hidden="true"><span>icone horario</span></i> Múltiplos Horários
+                                                                <?php endif; ?>
+                                                            </p>
+                                                            <?php
+                                                                $local = get_field('localizacao', get_the_ID());                                                        
+                                                                if($local == '31675' || $local == '31244'):
                                                             ?>
-                                                            <?php if($hora) : ?>                                           
-                                                                <i class="fa fa-clock-o" aria-hidden="true"></i> <?php echo convertHour($hora); ?>
+                                                                <p class="mb-0 mt-1 evento-unidade no-link"><i class="fa fa-map-marker" aria-hidden="true"><span>icone unidade</span></i> <?php echo get_the_title($local); ?></p>
+                                                            <?php elseif($tipoEvento == 'serie') : ?>
+                                                                <p class="mb-0 mt-1 evento-unidade no-link"><i class="fa fa-map-marker" aria-hidden="true"><span>icone unidade</span></i> Múltiplas Unidades</p>
+                                                            <?php else: ?>
+                                                                <p class="mb-0 mt-1 evento-unidade"><a href="<?php echo get_the_permalink($local); ?>"><i class="fa fa-map-marker" aria-hidden="true"><span>icone unidade</span></i> <?php echo get_the_title($local); ?></a></p>
                                                             <?php endif; ?>
-                                                            <?php if($tipoEvento == 'serie'): ?>
-                                                                <i class="fa fa-clock-o" aria-hidden="true"><span>icone horario</span></i> Múltiplos Horários
-                                                            <?php endif; ?>
-                                                        </p>
-                                                        <?php
-                                                            $local = get_field('localizacao', get_the_ID());                                                        
-                                                            if($local == '31675' || $local == '31244'):
-                                                        ?>
-                                                            <p class="mb-0 mt-1 evento-unidade no-link"><i class="fa fa-map-marker" aria-hidden="true"><span>icone unidade</span></i> <?php echo get_the_title($local); ?></p>
-                                                        <?php elseif($tipoEvento == 'serie') : ?>
-                                                            <p class="mb-0 mt-1 evento-unidade no-link"><i class="fa fa-map-marker" aria-hidden="true"><span>icone unidade</span></i> Múltiplas Unidades</p>
-                                                        <?php else: ?>
-                                                            <p class="mb-0 mt-1 evento-unidade"><a href="<?php echo get_the_permalink($local); ?>"><i class="fa fa-map-marker" aria-hidden="true"><span>icone unidade</span></i> <?php echo get_the_title($local); ?></a></p>
-                                                        <?php endif; ?>
+                                                        </div>
                                                     </div>
                                                 </div>
-                                            </div>
-                                        <?php
-                                            
-                                        }
-                                    echo '</div>';
-                                    
-                                } else {
-                                // no posts found
-                                }
-                                /* Restore original Post Data */
-                                wp_reset_postdata();
-                                
-                            ?>                            
+                                            <?php
+                                                
+                                            }
+                                        echo '</div>';
+                                        
+                                    } else {
+                                    // no posts found
+                                    }
+                                    /* Restore original Post Data */
+                                    wp_reset_postdata();
+                                ?>
                         </div>
 
                         <div class="">                            
@@ -1921,6 +1706,7 @@ class LoopUnidadesTabs extends LoopUnidades{
                                                             <?php echo $showAtividades; ?>
                                                         </div>
                                                         <h3><a href="<?php echo get_the_permalink(get_the_ID()); ?>"><?php echo get_the_title(); ?></a></h3>
+                                                        </div>
                                                         <?php
                                                             $campos = get_field('data', get_the_ID());
                                                             
@@ -2084,6 +1870,7 @@ class LoopUnidadesTabs extends LoopUnidades{
                                                                     }
                                                                 }
                                                             ?>
+                                                            <p class="mb-0">
                                                             <?php
                                                             // Exibe os horários
                                                                         $horario = get_field('horario', get_the_ID());
@@ -2157,6 +1944,7 @@ class LoopUnidadesTabs extends LoopUnidades{
                                 
                             ?>                            
                         </div>
+                            </div> <!-- end listagem-eventos -->
 
                     <?php endif; ?>
 
